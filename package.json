@@ -9,6 +9,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@ai-sdk/openai": "^2.0.59",
     "@ai-sdk/react": "latest",
     "@googlemaps/js-api-loader": "2.0.2",
     "@hookform/resolvers": "^3.10.0",

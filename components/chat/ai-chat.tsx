@@ -1,29 +1,42 @@
-"use client"
+"use client";
 
-import { useState, useRef, useEffect } from "react"
-import { useChat } from "@ai-sdk/react"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Send, Loader2, Lightbulb, Globe, Sparkles, MessageCircle } from "lucide-react"
+import { useState, useRef, useEffect } from "react";
+import { useChat } from "@ai-sdk/react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Send,
+  Loader2,
+  Lightbulb,
+  Globe,
+  Sparkles,
+  MessageCircle,
+} from "lucide-react";
 
 interface AIChatProps {
-  userId?: string
+  userId?: string;
 }
 
 export function AIChat({ userId }: AIChatProps) {
-  const { messages, input, handleInputChange, handleSubmit, isLoading } = useChat({
-    api: "/api/chat",
-  })
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const [showQuickActions, setShowQuickActions] = useState(true)
+  const [input, setInput] = useState("");
+  const { messages, sendMessage, status } = useChat();
+  const isLoading = status === "streaming" || status === "submitted";
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [showQuickActions, setShowQuickActions] = useState(true);
 
   useEffect(() => {
     if (scrollRef.current) {
-      scrollRef.current.scrollIntoView({ behavior: "smooth" })
+      scrollRef.current.scrollIntoView({ behavior: "smooth" });
     }
-  }, [messages])
+  }, [messages]);
 
   const quickActions = [
     {
@@ -34,7 +47,8 @@ export function AIChat({ userId }: AIChatProps) {
     {
       icon: <Sparkles className="w-4 h-4" />,
       label: "Must-see spots",
-      prompt: "What are the top 5 must-see attractions in Seoul for first-time visitors?",
+      prompt:
+        "What are the top 5 must-see attractions in Seoul for first-time visitors?",
     },
     {
       icon: <Globe className="w-4 h-4" />,
@@ -44,16 +58,18 @@ export function AIChat({ userId }: AIChatProps) {
     {
       icon: <MessageCircle className="w-4 h-4" />,
       label: "Food guide",
-      prompt: "What are the best traditional Korean dishes and where can I find them in Seoul?",
+      prompt:
+        "What are the best traditional Korean dishes and where can I find them in Seoul?",
     },
-  ]
+  ];
 
   const handleQuickAction = (prompt: string) => {
-    handleInputChange({
-      target: { value: prompt },
-    } as any)
-    setShowQuickActions(false)
-  }
+    sendMessage({
+      role: "user",
+      parts: [{ type: "text", text: prompt }],
+    });
+    setShowQuickActions(false);
+  };
 
   return (
     <Card className="h-full flex flex-col">
@@ -69,7 +85,9 @@ export function AIChat({ userId }: AIChatProps) {
         <CardContent className="p-4 space-y-4">
           {messages.length === 0 && showQuickActions ? (
             <div className="space-y-3">
-              <p className="text-sm text-muted-foreground">Quick actions to get started:</p>
+              <p className="text-sm text-muted-foreground">
+                Quick actions to get started:
+              </p>
               {quickActions.map((action, idx) => (
                 <Button
                   key={idx}
@@ -85,13 +103,25 @@ export function AIChat({ userId }: AIChatProps) {
           ) : (
             <div className="space-y-4">
               {messages.map((message, idx) => (
-                <div key={idx} className={`flex gap-3 ${message.role === "user" ? "justify-end" : "justify-start"}`}>
+                <div
+                  key={idx}
+                  className={`flex gap-3 ${
+                    message.role === "user" ? "justify-end" : "justify-start"
+                  }`}
+                >
                   <div
                     className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
-                      message.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
+                      message.role === "user"
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted text-foreground"
                     }`}
                   >
-                    <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                    <p className="text-sm whitespace-pre-wrap">
+                      {message.parts
+                        .filter((part) => part.type === "text")
+                        .map((part) => (part as { text: string }).text)
+                        .join("")}
+                    </p>
                   </div>
                 </div>
               ))}
@@ -112,19 +142,36 @@ export function AIChat({ userId }: AIChatProps) {
       </ScrollArea>
 
       <div className="border-t border-border p-4">
-        <form onSubmit={handleSubmit} className="flex gap-2">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (input.trim()) {
+              sendMessage({
+                role: "user",
+                parts: [{ type: "text", text: input }],
+              });
+              setInput("");
+            }
+          }}
+          className="flex gap-2"
+        >
           <Input
             value={input}
-            onChange={handleInputChange}
+            onChange={(e) => setInput(e.target.value)}
             placeholder="Ask about Seoul..."
             disabled={isLoading}
             className="text-sm"
           />
-          <Button type="submit" size="icon" disabled={isLoading || !(input ?? "").trim()} className="shrink-0">
+          <Button
+            type="submit"
+            size="icon"
+            disabled={isLoading || !input.trim()}
+            className="shrink-0"
+          >
             <Send className="w-4 h-4" />
           </Button>
         </form>
       </div>
     </Card>
-  )
+  );
 }

@@ -41,6 +41,7 @@ const getLocalStorageFavorites = (): Set<string> => {
   if (typeof window === "undefined") return new Set();
   try {
     const stored = localStorage.getItem(FAVORITES_STORAGE_KEY);
+    console.log("Retrieved favorites from localStorage:", stored);
     if (stored) {
       const favoriteIds = JSON.parse(stored);
       return new Set(Array.isArray(favoriteIds) ? favoriteIds : []);
@@ -140,6 +141,9 @@ const convertPlaceToLocation = (place: any): Location => {
 export default function HomePage() {
   const [locations, setLocations] = useState<Location[]>([]);
   const [placesResults, setPlacesResults] = useState<Location[]>([]); // Google Places results
+  const [recommendedLocations, setRecommendedLocations] = useState<Location[]>(
+    []
+  ); // AI recommended locations
   const [storedPlacesData, setStoredPlacesData] = useState<
     Map<string, Location>
   >(new Map()); // Stored Places data from localStorage
@@ -162,6 +166,7 @@ export default function HomePage() {
       try {
         // Load favorites from localStorage first
         const localStorageFavorites = getLocalStorageFavorites();
+
         setFavorites(localStorageFavorites);
 
         // Load stored Places data from localStorage
@@ -257,7 +262,7 @@ export default function HomePage() {
     return matchesSearch && matchesCategory;
   });
 
-  // Combine database locations with Places results and stored Places data
+  // Combine database locations with Places results, recommended locations, and stored Places data
   // Include stored Places data for favorites that aren't currently in the locations array
   const storedPlacesArray = Array.from(storedPlacesData.values()).filter(
     (loc) => favorites.has(loc.id) && !locations.find((l) => l.id === loc.id)
@@ -265,6 +270,7 @@ export default function HomePage() {
   const allLocations = [
     ...filteredLocations,
     ...placesResults,
+    ...recommendedLocations,
     ...storedPlacesArray,
   ];
 
@@ -296,6 +302,10 @@ export default function HomePage() {
 
   const handleCategoryFilter = (category: string) => {
     setCategoryFilter(category);
+  };
+
+  const handleRecommendedLocations = (locations: Location[]) => {
+    setRecommendedLocations(locations);
   };
 
   const handleAddFavorite = async (location: Location) => {
@@ -482,7 +492,9 @@ export default function HomePage() {
             value="recommendations"
             className="flex-1 overflow-hidden p-0 m-0"
           >
-            <RecommendationsPanel />
+            <RecommendationsPanel
+              onRecommendedLocations={handleRecommendedLocations}
+            />
           </TabsContent>
         </Tabs>
       </aside>

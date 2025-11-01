@@ -35,6 +35,7 @@ export function GoogleMap({
   const mapDiv = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
   const markers = useRef<any[]>([]);
+  const infoWindow = useRef<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isMapReady, setIsMapReady] = useState(false);
 
@@ -42,6 +43,9 @@ export function GoogleMap({
     const initMap = async () => {
       try {
         const { Map } = (await window.google.maps.importLibrary("maps")) as any;
+        const { InfoWindow } = (await window.google.maps.importLibrary(
+          "maps"
+        )) as any;
 
         if (!mapDiv.current) return;
 
@@ -57,6 +61,9 @@ export function GoogleMap({
           fullscreenControl: true,
           streetViewControl: false,
         });
+
+        // Initialize info window
+        infoWindow.current = new InfoWindow();
 
         setIsMapReady(true);
         setIsLoading(false);
@@ -98,7 +105,52 @@ export function GoogleMap({
         title: location.name,
       });
 
+      console.log("location: ", location);
+
       marker.addListener("click", () => {
+        // Create info window content
+        const contentString = `
+          <div style="padding: 8px; max-width: 250px;">
+            <h3 style="font-size: 16px; font-weight: 600; margin: 0 0 8px 0;">${
+              location.name
+            }</h3>
+            <p style="font-size: 12px; color: #666; margin: 0 0 4px 0;">${
+              location.category
+            }</p>
+            ${
+              location.average_rating > 0
+                ? `
+              <div style="display: flex; align-items: center; gap: 4px; margin: 4px 0;">
+                <span style="color: #f59e0b;">★</span>
+                <span style="font-size: 14px; font-weight: 500;">${location.average_rating.toFixed(
+                  1
+                )}</span>
+                <span style="font-size: 12px; color: #666;">(${
+                  location.rating_count
+                } reviews)</span>
+              </div>
+            `
+                : ""
+            }
+            <p style="font-size: 12px; color: #666; margin: 4px 0;">📍 ${
+              location.address
+            }</p>
+            ${
+              location.description
+                ? `<p style="font-size: 12px; margin: 8px 0 0 0;">${location.description}</p>`
+                : ""
+            }
+          </div>
+        `;
+
+        // Close previous info window and open new one
+        if (infoWindow.current) {
+          infoWindow.current.close();
+          infoWindow.current.setContent(contentString);
+          infoWindow.current.open(map.current, marker);
+        }
+
+        // Also call the onLocationSelect to update the detail panel
         onLocationSelect(location);
       });
 

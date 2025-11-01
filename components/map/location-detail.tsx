@@ -1,33 +1,37 @@
-"use client"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Heart, Phone, Globe, MapPin, Star, Loader2 } from "lucide-react"
-import Link from "next/link"
+"use client";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Heart, Phone, Globe, MapPin, Star, Loader2 } from "lucide-react";
 
 interface Location {
-  id: string
-  name: string
-  description?: string
-  category: string
-  address: string
-  latitude: number
-  longitude: number
-  phone_number?: string
-  website?: string
-  image_url?: string
-  average_rating: number
-  rating_count: number
-  is_premium: boolean
+  id: string;
+  name: string;
+  description?: string;
+  category: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  phone_number?: string;
+  website?: string;
+  image_url?: string;
+  average_rating: number;
+  rating_count: number;
+  is_premium: boolean;
 }
 
 interface LocationDetailProps {
-  location: Location | null
-  isFavorite?: boolean
-  onAddFavorite?: () => void
-  onRemoveFavorite?: () => void
-  onBooking?: () => void
-  isLoadingFavorite?: boolean
+  location: Location | null;
+  isFavorite?: boolean;
+  onAddFavorite?: () => void;
+  onRemoveFavorite?: () => void;
+  isLoadingFavorite?: boolean;
 }
 
 export function LocationDetail({
@@ -35,15 +39,16 @@ export function LocationDetail({
   isFavorite,
   onAddFavorite,
   onRemoveFavorite,
-  onBooking,
   isLoadingFavorite,
 }: LocationDetailProps) {
   if (!location) {
     return (
       <Card className="h-full flex items-center justify-center">
-        <CardContent className="text-center text-muted-foreground">Select a location to view details</CardContent>
+        <CardContent className="text-center text-muted-foreground">
+          Select a location to view details
+        </CardContent>
       </Card>
-    )
+    );
   }
 
   return (
@@ -52,7 +57,9 @@ export function LocationDetail({
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1">
             <CardTitle className="text-2xl">{location.name}</CardTitle>
-            <CardDescription className="mt-1">{location.category}</CardDescription>
+            <CardDescription className="mt-1">
+              {location.category}
+            </CardDescription>
           </div>
           <Button
             variant="ghost"
@@ -63,7 +70,11 @@ export function LocationDetail({
             {isLoadingFavorite ? (
               <Loader2 className="w-5 h-5 animate-spin" />
             ) : (
-              <Heart className={`w-5 h-5 ${isFavorite ? "fill-destructive text-destructive" : ""}`} />
+              <Heart
+                className={`w-5 h-5 ${
+                  isFavorite ? "fill-destructive text-destructive" : ""
+                }`}
+              />
             )}
           </Button>
         </div>
@@ -78,14 +89,22 @@ export function LocationDetail({
           />
         )}
 
-        {location.description && <p className="text-sm text-foreground">{location.description}</p>}
+        {location.description && (
+          <p className="text-sm text-foreground">{location.description}</p>
+        )}
 
-        {location.is_premium && <Badge className="bg-amber-500 hover:bg-amber-600">Premium</Badge>}
+        {location.is_premium && (
+          <Badge className="bg-amber-500 hover:bg-amber-600">Premium</Badge>
+        )}
 
         <div className="flex items-center gap-2">
           <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
-          <span className="font-medium">{location.average_rating.toFixed(1)}</span>
-          <span className="text-xs text-muted-foreground">({location.rating_count} reviews)</span>
+          <span className="font-medium">
+            {location.average_rating.toFixed(1)}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            ({location.rating_count} reviews)
+          </span>
         </div>
 
         <div className="space-y-2">
@@ -97,7 +116,10 @@ export function LocationDetail({
           {location.phone_number && (
             <div className="flex items-center gap-2">
               <Phone className="w-4 h-4 text-muted-foreground" />
-              <a href={`tel:${location.phone_number}`} className="text-sm text-primary hover:underline">
+              <a
+                href={`tel:${location.phone_number}`}
+                className="text-sm text-primary hover:underline"
+              >
                 {location.phone_number}
               </a>
             </div>
@@ -118,24 +140,19 @@ export function LocationDetail({
           )}
         </div>
 
-        <div className="flex gap-2 pt-4">
-          <Button variant="outline" className="flex-1 bg-transparent">
+        <div className="pt-4">
+          <Button variant="outline" className="w-full bg-transparent">
             <a
               href={`https://maps.google.com/?q=${location.latitude},${location.longitude}`}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full"
             >
-              Directions
+              Get Directions
             </a>
           </Button>
-          {location.is_premium && (
-            <Button asChild className="flex-1">
-              <Link href={`/booking/${location.id}`}>Book Now</Link>
-            </Button>
-          )}
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
