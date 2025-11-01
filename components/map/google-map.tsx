@@ -9,6 +9,16 @@ interface Location {
   longitude: number;
   category: string;
   address: string;
+  // Additional optional fields to match the full Location type
+  description?: string;
+  phone_number?: string;
+  website?: string;
+  image_url?: string;
+  average_rating: number;
+  rating_count: number;
+  is_premium: boolean;
+  isPlaceResult?: boolean;
+  place_id?: string;
 }
 
 interface GoogleMapProps {
