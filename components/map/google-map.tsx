@@ -1,0 +1,109 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+interface Location {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  category: string;
+  address: string;
+}
+
+interface GoogleMapProps {
+  locations: Location[];
+  onLocationSelect: (location: Location) => void;
+  userLocation?: { lat: number; lng: number };
+}
+
+export function GoogleMap({
+  locations,
+  onLocationSelect,
+  userLocation,
+}: GoogleMapProps) {
+  const mapDiv = useRef<HTMLDivElement>(null);
+  const map = useRef<any>(null);
+  const markers = useRef<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isMapReady, setIsMapReady] = useState(false);
+
+  useEffect(() => {
+    const initMap = async () => {
+      try {
+        const { Map } = (await window.google.maps.importLibrary("maps")) as any;
+
+        if (!mapDiv.current) return;
+
+        const defaultCenter = userLocation || {
+          lat: 37.5665,
+          lng: 126.978,
+        }; // Seoul coordinates
+
+        map.current = new Map(mapDiv.current, {
+          zoom: 13,
+          center: defaultCenter,
+          mapTypeControl: true,
+          fullscreenControl: true,
+          streetViewControl: false,
+        });
+
+        setIsMapReady(true);
+        setIsLoading(false);
+      } catch (error) {
+        console.error("[v0] Error initializing map:", error);
+        setIsLoading(false);
+      }
+    };
+
+    if (!window.google) {
+      const script = document.createElement("script");
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places,marker`;
+      script.async = true;
+      script.defer = true;
+      script.onload = initMap;
+      document.head.appendChild(script);
+    } else {
+      initMap();
+    }
+  }, [userLocation]);
+
+  // Update markers when locations change
+  useEffect(() => {
+    if (!map.current || !isMapReady) return;
+
+    // Clear existing markers
+    markers.current.forEach((marker) => marker.setMap(null));
+    markers.current = [];
+
+    // Add new markers
+    locations.forEach(async (location) => {
+      const { Marker } = (await window.google.maps.importLibrary(
+        "marker"
+      )) as any;
+
+      const marker = new Marker({
+        position: { lat: location.latitude, lng: location.longitude },
+        map: map.current,
+        title: location.name,
+      });
+
+      marker.addListener("click", () => {
+        onLocationSelect(location);
+      });
+
+      markers.current.push(marker);
+    });
+  }, [locations, onLocationSelect, isMapReady]);
+
+  return (
+    <div className="relative w-full h-full bg-muted">
+      {isLoading && (
+        <div className="absolute inset-0 flex items-center justify-center bg-background/50 z-10">
+          <p className="text-sm text-muted-foreground">Loading map...</p>
+        </div>
+      )}
+      <div ref={mapDiv} className="w-full h-full" />
+    </div>
+  );
+}
