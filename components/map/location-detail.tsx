@@ -16,6 +16,7 @@ interface Location {
   description?: string;
   category: string;
   address: string;
+  korean_address?: string; // Korean translation of address for Naver Map
   latitude: number;
   longitude: number;
   phone_number?: string;
@@ -110,7 +111,14 @@ export function LocationDetail({
         <div className="space-y-2">
           <div className="flex items-start gap-2">
             <MapPin className="w-4 h-4 mt-0.5 text-muted-foreground shrink-0" />
-            <p className="text-sm">{location.address}</p>
+            <div className="text-sm">
+              <p>{location.address}</p>
+              {location.korean_address && (
+                <p className="text-muted-foreground mt-1">
+                  {location.korean_address}
+                </p>
+              )}
+            </div>
           </div>
 
           {location.phone_number && (
@@ -140,7 +148,7 @@ export function LocationDetail({
           )}
         </div>
 
-        <div className="pt-4">
+        <div className="pt-4 space-y-2">
           <Button variant="outline" className="w-full bg-transparent">
             <a
               href={`https://maps.google.com/?q=${location.latitude},${location.longitude}`}
@@ -148,9 +156,27 @@ export function LocationDetail({
               rel="noopener noreferrer"
               className="w-full"
             >
-              Get Directions
+              Get Directions (Google Maps)
             </a>
           </Button>
+
+          {location.name && (
+            <Button
+              variant="outline"
+              className="w-full bg-green-50 hover:bg-green-100 dark:bg-green-950 dark:hover:bg-green-900"
+            >
+              <a
+                href={`https://map.naver.com/v5/search/${encodeURIComponent(
+                  location.name
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full"
+              >
+                Open in Naver Map (네이버 지도)
+              </a>
+            </Button>
+          )}
         </div>
       </CardContent>
     </Card>

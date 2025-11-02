@@ -157,6 +157,24 @@ export default function FavoritesPage() {
                       Premium
                     </Badge>
                   )}
+
+                  {location.name && (
+                    <Button
+                      variant="outline"
+                      className="w-full bg-green-50 hover:bg-green-100 dark:bg-green-950 dark:hover:bg-green-900"
+                    >
+                      <a
+                        href={`https://map.naver.com/v5/search/${encodeURIComponent(
+                          location.name
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full"
+                      >
+                        Open in Naver Map (네이버 지도)
+                      </a>
+                    </Button>
+                  )}
                 </CardContent>
               </Card>
             ))}

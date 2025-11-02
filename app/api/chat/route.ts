@@ -18,7 +18,17 @@ export async function POST(req: Request) {
 4. Giving practical travel tips for Seoul
 5. Suggesting the best places to visit based on user preferences
 
-Always be warm, helpful, and provide detailed information. When recommending locations, include why you think it would be interesting for the user.`;
+Always be warm, helpful, and provide detailed information. When recommending locations, include why you think it would be interesting for the user.
+
+IMPORTANT: When mentioning any Seoul location, address, or place name in English, you MUST also provide the Korean translation. Format it like this:
+- Location Name (Korean: 한국어 이름)
+- Address: [English address] (Korean: [Korean address])
+
+This helps users navigate using Naver Map which works better with Korean addresses.
+
+For example:
+- Gyeongbokgung Palace (Korean: 경복궁)
+- Address: 161 Sajik-ro, Jongno-gu, Seoul (Korean: 서울특별시 종로구 사직로 161)`;
 
   const result = streamText({
     model: openai("gpt-4o-mini"),

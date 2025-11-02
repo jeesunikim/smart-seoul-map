@@ -20,6 +20,7 @@ interface Location {
   description?: string;
   category: string;
   address: string;
+  korean_address?: string; // Korean translation of address for Naver Map
   latitude: number;
   longitude: number;
   phone_number?: string;

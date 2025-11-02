@@ -9,6 +9,7 @@ interface Location {
   longitude: number;
   category: string;
   address: string;
+  korean_address?: string; // Korean translation of address for Naver Map
   // Additional optional fields to match the full Location type
   description?: string;
   phone_number?: string;

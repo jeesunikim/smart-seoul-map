@@ -49,5 +49,37 @@ IMPORTANT: Format each restaurant name with ### markers like this: ###Restaurant
     maxOutputTokens: 1000,
   });
 
-  return Response.json({ recommendations: text });
+  // Translate addresses to Korean for each location
+  const locationsWithKoreanAddress = await Promise.all(
+    (locations || []).map(async (loc) => {
+      // If korean_address already exists, use it
+      if (loc.korean_address) {
+        return loc;
+      }
+
+      // Otherwise, translate the address
+      try {
+        const { text: translatedAddress } = await generateText({
+          model: openai("gpt-4o-mini"),
+          prompt: `Translate this Seoul address to Korean. Only respond with the Korean address, nothing else:
+
+${loc.address}`,
+          maxOutputTokens: 100,
+        });
+
+        return {
+          ...loc,
+          korean_address: translatedAddress.trim(),
+        };
+      } catch (error) {
+        console.error(`Error translating address for ${loc.name}:`, error);
+        return loc; // Return without korean_address if translation fails
+      }
+    })
+  );
+
+  return Response.json({
+    recommendations: text,
+    locations: locationsWithKoreanAddress,
+  });
 }

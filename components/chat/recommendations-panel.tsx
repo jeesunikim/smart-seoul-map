@@ -119,22 +119,33 @@ export function RecommendationsPanel({
 
       const data = await response.json();
       const recommendationText = data.recommendations || "";
+      const locationsWithKoreanAddress = data.locations || [];
       setRecommendations(recommendationText);
 
-      // Extract restaurant names and geocode them
-      const restaurantNames = extractRestaurantNames(recommendationText);
-
-      if (restaurantNames.length > 0) {
-        const locations = await geocodeRestaurants(restaurantNames);
-
-        if (locations.length > 0 && onRecommendedLocations) {
-          onRecommendedLocations(locations);
-        }
+      // Use locations with Korean addresses from API response
+      if (locationsWithKoreanAddress.length > 0 && onRecommendedLocations) {
+        onRecommendedLocations(locationsWithKoreanAddress);
 
         toast({
           title: "Recommendations loaded",
-          description: `Found ${locations.length} locations on the map`,
+          description: `Found ${locationsWithKoreanAddress.length} locations with Korean addresses`,
         });
+      } else {
+        // Fallback to old method if no locations in response
+        const restaurantNames = extractRestaurantNames(recommendationText);
+
+        if (restaurantNames.length > 0) {
+          const locations = await geocodeRestaurants(restaurantNames);
+
+          if (locations.length > 0 && onRecommendedLocations) {
+            onRecommendedLocations(locations);
+          }
+
+          toast({
+            title: "Recommendations loaded",
+            description: `Found ${locations.length} locations on the map`,
+          });
+        }
       }
     } catch (error) {
       console.error("Error getting recommendations:", error);
